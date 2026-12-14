@@ -240,4 +240,9 @@ data/processed/*
 
 # Modelos e checkpoints
 artifacts/models/*
-!artifacts/models/.gitkeep
+!artifacts/models/.gitkeep*.py[cod]
+.venv/
+artifacts/models/*.pt
+artifacts/inference_config.json
+.DS_Store
+# Resultados e dados exportados pelo experimento podem ser versionados conscientemente.

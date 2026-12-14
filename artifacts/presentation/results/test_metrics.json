@@ -1,0 +1,51 @@
+{
+  "model": "CompactBirdCNN",
+  "run_name": "compact_bird_cnn_20_species",
+  "split": "test",
+  "best_epoch": 22,
+  "loss": 1.2069906364345262,
+  "chunk_metrics": {
+    "accuracy": 0.6695438508064516,
+    "f1_macro": 0.5506537488877243
+  },
+  "recording_metrics": {
+    "accuracy": 0.771689497716895,
+    "f1_macro": 0.774100240449216
+  },
+  "recordings": 1095,
+  "chunks": 15872,
+  "classes": [
+    "barswa",
+    "bcnher",
+    "bkwsti",
+    "blrwar1",
+    "comgre",
+    "comkin1",
+    "comros",
+    "eaywag1",
+    "eucdov",
+    "eurcoo",
+    "graher1",
+    "grewar3",
+    "grnsan",
+    "grywag",
+    "hoopoe",
+    "lirplo",
+    "litegr",
+    "litgre1",
+    "woosan",
+    "zitcis1"
+  ],
+  "feature_config": {
+    "sample_rate": 32000,
+    "chunk_seconds": 5,
+    "min_valid_chunk_seconds": 1.0,
+    "n_mels": 128,
+    "n_fft": 2048,
+    "hop_length": 512,
+    "fmin": 0,
+    "fmax": 16000.0,
+    "top_db": 80,
+    "dtype": "float16"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "model_name": "CompactBirdCNN",
+  "class_names": [
+    "barswa",
+    "bcnher",
+    "bkwsti",
+    "blrwar1",
+    "comgre",
+    "comkin1",
+    "comros",
+    "eaywag1",
+    "eucdov",
+    "eurcoo",
+    "graher1",
+    "grewar3",
+    "grnsan",
+    "grywag",
+    "hoopoe",
+    "lirplo",
+    "litegr",
+    "litgre1",
+    "woosan",
+    "zitcis1"
+  ],
+  "feature_config": {
+    "sample_rate": 32000,
+    "chunk_seconds": 5,
+    "min_valid_chunk_seconds": 1.0,
+    "n_mels": 128,
+    "n_fft": 2048,
+    "hop_length": 512,
+    "fmin": 0,
+    "fmax": 16000.0,
+    "top_db": 80,
+    "dtype": "float16"
+  },
+  "chunk_seconds": 5,
+  "sample_rate": 32000
+}

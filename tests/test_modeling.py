@@ -1,13 +1,15 @@
 import torch
 
-from birdclef.modeling.train import BirdCNN, specaugment_batch
+from birdclef.modeling.model import CompactBirdCNN
+from birdclef.modeling.train import specaugment_batch
 
 
-def test_bird_cnn_output_shape():
-    model = BirdCNN(num_classes=7)
+def test_compact_bird_cnn_output_shape():
+    model = CompactBirdCNN(num_classes=7)
     batch = torch.randn(2, 1, 128, 313)
     output = model(batch)
     assert output.shape == (2, 7)
+    assert torch.isfinite(output).all()
 
 
 def test_specaugment_preserves_shape_and_range():

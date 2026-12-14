@@ -33,27 +33,70 @@ from birdclef.config import (
 from birdclef.data.loading import resolve_audio_path
 
 
+def _resolve_feature_config(feature_config: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Resolve parâmetros para manter compatibilidade com configs do notebook."""
+    config = dict(FEATURE_CONFIG)
+    if feature_config is not None:
+        config.update(feature_config)
+
+    sample_rate = int(config.get("sample_rate", SAMPLE_RATE))
+    chunk_seconds = float(config.get("chunk_seconds", CHUNK_SAMPLES / SAMPLE_RATE))
+    n_mels = int(config.get("n_mels", N_MELS))
+    n_fft = int(config.get("n_fft", N_FFT))
+    hop_length = int(config.get("hop_length", HOP_LENGTH))
+    min_valid_seconds = float(
+        config.get("min_valid_chunk_seconds", MIN_VALID_CHUNK_SECONDS)
+    )
+
+    if sample_rate <= 0 or chunk_seconds <= 0:
+        raise ValueError("sample_rate e chunk_seconds precisam ser positivos.")
+    if n_mels <= 0 or n_fft <= 0 or hop_length <= 0:
+        raise ValueError("n_mels, n_fft e hop_length precisam ser positivos.")
+    if min_valid_seconds < 0:
+        raise ValueError("min_valid_chunk_seconds não pode ser negativo.")
+
+    config["sample_rate"] = sample_rate
+    config["chunk_seconds"] = chunk_seconds
+    config["chunk_samples"] = int(round(sample_rate * chunk_seconds))
+    config["n_mels"] = n_mels
+    config["n_fft"] = n_fft
+    config["hop_length"] = hop_length
+    config["min_valid_chunk_seconds"] = min_valid_seconds
+    config["fmin"] = float(config.get("fmin", FMIN))
+    config["fmax"] = float(config.get("fmax", sample_rate / 2))
+    config["top_db"] = float(config.get("top_db", TOP_DB))
+    config["expected_frames"] = 1 + config["chunk_samples"] // hop_length
+    return config
+
+
 def split_audio_into_chunks(
     audio: np.ndarray,
+    feature_config: dict[str, Any] | None = None,
 ) -> Iterator[tuple[int, np.ndarray, int, int]]:
-    """Gera chunks fixos com padding à direita no último segmento.
+    """Gera segmentos não sobrepostos com padding à direita no último trecho.
 
     Cada item contém índice, áudio padronizado, número de amostras válidas e
-    quantidade de amostras adicionadas por padding.
+    quantidade de amostras adicionadas por padding. ``feature_config`` permite
+    reproduzir os parâmetros registrados no experimento que gerou o checkpoint.
     """
+    config = _resolve_feature_config(feature_config)
     audio = np.asarray(audio)
     if audio.ndim != 1:
         raise ValueError("O áudio deve estar em mono (array unidimensional).")
     if audio.size == 0:
         return
 
-    for chunk_index, start in enumerate(range(0, len(audio), CHUNK_SAMPLES)):
-        raw_chunk = audio[start:start + CHUNK_SAMPLES]
+    chunk_samples = config["chunk_samples"]
+    sample_rate = config["sample_rate"]
+    min_valid_seconds = config["min_valid_chunk_seconds"]
+
+    for chunk_index, start in enumerate(range(0, len(audio), chunk_samples)):
+        raw_chunk = audio[start:start + chunk_samples]
         valid_samples = len(raw_chunk)
-        if valid_samples / SAMPLE_RATE < MIN_VALID_CHUNK_SECONDS:
+        if valid_samples / sample_rate < min_valid_seconds:
             continue
 
-        padding_samples = CHUNK_SAMPLES - valid_samples
+        padding_samples = chunk_samples - valid_samples
         if padding_samples:
             chunk = np.pad(raw_chunk, (0, padding_samples), mode="constant")
         else:
@@ -67,39 +110,45 @@ def split_audio_into_chunks(
         )
 
 
-def extract_normalized_mel(audio: np.ndarray) -> np.ndarray:
-    """Extrai Mel Spectrogram normalizado em [0, 1] com shape fixo."""
+def extract_normalized_mel(
+    audio: np.ndarray,
+    feature_config: dict[str, Any] | None = None,
+) -> np.ndarray:
+    """Extrai Mel Spectrogram no mesmo formato normalizado usado no treinamento."""
+    config = _resolve_feature_config(feature_config)
     audio = np.asarray(audio, dtype=np.float32)
-    if audio.shape != (CHUNK_SAMPLES,):
-        raise ValueError(
-            f"Chunk com shape {audio.shape}; esperado ({CHUNK_SAMPLES},)."
-        )
+    expected_shape = (config["chunk_samples"],)
+    if audio.shape != expected_shape:
+        raise ValueError(f"Chunk com shape {audio.shape}; esperado {expected_shape}.")
 
+    n_mels = config["n_mels"]
+    expected_frames = config["expected_frames"]
+    top_db = config["top_db"]
     if np.max(np.abs(audio)) < 1e-8:
-        return np.zeros((N_MELS, EXPECTED_FRAMES), dtype=np.float32)
+        return np.zeros((n_mels, expected_frames), dtype=np.float32)
 
     mel_power = librosa.feature.melspectrogram(
         y=audio,
-        sr=SAMPLE_RATE,
-        n_fft=N_FFT,
-        hop_length=HOP_LENGTH,
-        n_mels=N_MELS,
-        fmin=FMIN,
-        fmax=FMAX,
+        sr=config["sample_rate"],
+        n_fft=config["n_fft"],
+        hop_length=config["hop_length"],
+        n_mels=n_mels,
+        fmin=config["fmin"],
+        fmax=config["fmax"],
         power=2.0,
     )
-    mel_db = librosa.power_to_db(mel_power, ref=np.max, top_db=TOP_DB)
-    mel_normalized = np.clip((mel_db + TOP_DB) / TOP_DB, 0.0, 1.0)
+    mel_db = librosa.power_to_db(mel_power, ref=np.max, top_db=top_db)
+    mel_normalized = np.clip((mel_db + top_db) / top_db, 0.0, 1.0)
 
-    if mel_normalized.shape[1] < EXPECTED_FRAMES:
-        missing_frames = EXPECTED_FRAMES - mel_normalized.shape[1]
+    if mel_normalized.shape[1] < expected_frames:
+        missing_frames = expected_frames - mel_normalized.shape[1]
         mel_normalized = np.pad(
             mel_normalized,
             ((0, 0), (0, missing_frames)),
             mode="constant",
         )
-    elif mel_normalized.shape[1] > EXPECTED_FRAMES:
-        mel_normalized = mel_normalized[:, :EXPECTED_FRAMES]
+    elif mel_normalized.shape[1] > expected_frames:
+        mel_normalized = mel_normalized[:, :expected_frames]
 
     return mel_normalized.astype(np.float32, copy=False)
 
