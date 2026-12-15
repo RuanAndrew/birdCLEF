@@ -1,0 +1,4 @@
+split,recordings,share,authors,species,unknown_author_recordings
+train,5097,0.6993688254665203,727,20,0
+validation,1096,0.150384193194292,128,20,0
+test,1095,0.1502469813391877,155,20,0

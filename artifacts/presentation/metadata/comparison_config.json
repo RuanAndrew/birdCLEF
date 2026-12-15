@@ -1,0 +1,179 @@
+{
+  "frozen_at": "2026-12-15T00:59:54.310027+00:00",
+  "frozen_before_test_evaluation": true,
+  "source_run": "compact_bird_cnn_20_species",
+  "comparison_run": "comparison_3_models_20_species",
+  "random_state": 2024,
+  "repetitions": "uma execução por configuração; sem repetições com outras sementes",
+  "partitions": {
+    "train": {
+      "metadata_recordings": 5097,
+      "recordings_with_chunks": 5096,
+      "documented_exclusions": [
+        "litegr/XC147857.ogg"
+      ],
+      "chunks": 48229
+    },
+    "validation": {
+      "metadata_recordings": 1096,
+      "recordings_with_chunks": 1096,
+      "documented_exclusions": [],
+      "chunks": 9511
+    },
+    "test": {
+      "metadata_recordings": 1095,
+      "recordings_with_chunks": 1095,
+      "documented_exclusions": [],
+      "chunks": 15872
+    }
+  },
+  "documented_exclusions_report": "metadata/documented_exclusions.csv",
+  "source_exclusion_manifest": {
+    "file": "metadata/source_excluded_recordings.csv",
+    "original_user_supplied_file": "excluded_recordings.csv",
+    "sha256": "1d3182a92a09491cb8a6a69a29ef7a4c093005206948720147d04ce3ff0cbc8f",
+    "reason_code": "recording_shorter_than_min_valid_chunk_seconds"
+  },
+  "class_names": [
+    "barswa",
+    "bcnher",
+    "bkwsti",
+    "blrwar1",
+    "comgre",
+    "comkin1",
+    "comros",
+    "eaywag1",
+    "eucdov",
+    "eurcoo",
+    "graher1",
+    "grewar3",
+    "grnsan",
+    "grywag",
+    "hoopoe",
+    "lirplo",
+    "litegr",
+    "litgre1",
+    "woosan",
+    "zitcis1"
+  ],
+  "feature_config": {
+    "sample_rate": 32000,
+    "chunk_seconds": 5,
+    "min_valid_chunk_seconds": 1.0,
+    "n_mels": 128,
+    "n_fft": 2048,
+    "hop_length": 512,
+    "fmin": 0,
+    "fmax": 16000.0,
+    "top_db": 80,
+    "dtype": "float16"
+  },
+  "classical_features": "256 = média e desvio-padrão por banda Mel (eixo temporal)",
+  "sample_weights": "1/(N_gravações_da_classe × N_chunks_da_gravação), reescalados para média 1 nos estimadores clássicos",
+  "search_space": {
+    "logistic_regression": {
+      "C": [
+        0.1,
+        1.0,
+        10.0
+      ],
+      "solver": "lbfgs",
+      "max_iter": 2000
+    },
+    "linear_svm": {
+      "C": [
+        0.1,
+        1.0,
+        10.0
+      ],
+      "max_iter": 8000,
+      "class_weight": null,
+      "dual": false
+    },
+    "compact_bird_cnn": [
+      {
+        "id": "A",
+        "label": "A — Original",
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "learning_rate": 0.0003,
+        "weight_decay": 0.0001
+      },
+      {
+        "id": "C",
+        "label": "C",
+        "learning_rate": 0.001,
+        "weight_decay": 0.001
+      }
+    ]
+  },
+  "selection_rule": {
+    "primary": "F1 Macro por gravação na validação",
+    "tie_tolerance": 0.005,
+    "tie_breakers_within_technique": [
+      "Accuracy",
+      "tempo de inferência"
+    ],
+    "tie_breakers_across_techniques": [
+      "Accuracy"
+    ],
+    "latency_used_across_techniques": false,
+    "note": "CNN medida em GPU e modelos clássicos em CPU; latências não comparáveis entre técnicas"
+  },
+  "frozen_models": {
+    "logistic_regression": {
+      "config_id": "C=0.1",
+      "hyperparameters": {
+        "C": 0.1,
+        "max_iter": 2000,
+        "solver": "lbfgs"
+      },
+      "artifact": "logistic_regression.joblib",
+      "selection_reason": "maior F1 Macro de validação",
+      "validation_f1_macro": 0.5710819648176827,
+      "validation_accuracy": 0.5748175182481752
+    },
+    "linear_svm": {
+      "config_id": "C=10",
+      "hyperparameters": {
+        "C": 10.0,
+        "class_weight": null,
+        "dual": false,
+        "max_iter": 8000
+      },
+      "artifact": "linear_svm.joblib",
+      "selection_reason": "F1 e Accuracy dentro de 0.005; desempate por tempo de inferência (mesma técnica)",
+      "validation_f1_macro": 0.5191409514649322,
+      "validation_accuracy": 0.5264598540145985
+    },
+    "compact_bird_cnn": {
+      "config_id": "A",
+      "hyperparameters": {
+        "batch_size": 64,
+        "early_stopping_patience": 5,
+        "learning_rate": 0.001,
+        "max_epochs": 25,
+        "optimizer": "AdamW",
+        "weight_decay": 0.0001
+      },
+      "artifact": "compact_bird_cnn_best.pt",
+      "selection_reason": "maior F1 Macro de validação",
+      "validation_f1_macro": 0.7472753379877266,
+      "validation_accuracy": 0.7518248175182481,
+      "best_epoch": 22
+    }
+  },
+  "selected_overall": {
+    "technique_id": "compact_bird_cnn",
+    "technique": "CompactBirdCNN",
+    "config_id": "A",
+    "reason": "maior F1 Macro de validação",
+    "technical_tie": false,
+    "technical_tie_models": []
+  },
+  "evaluation_design": "retrospectiva: o teste da configuração A da CNN já foi consultado na execução original; não é um teste historicamente intocado"
+}

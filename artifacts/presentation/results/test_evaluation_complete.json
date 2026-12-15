@@ -1,0 +1,38 @@
+{
+  "completed_at": "2026-12-15T01:00:08.694187+00:00",
+  "evaluation_design": "retrospectiva: o teste da configuração A da CNN já foi consultado na execução original; não é um teste historicamente intocado",
+  "selected_overall": {
+    "technique_id": "compact_bird_cnn",
+    "technique": "CompactBirdCNN",
+    "config_id": "A",
+    "reason": "maior F1 Macro de validação",
+    "technical_tie": false,
+    "technical_tie_models": []
+  },
+  "test_metrics": {
+    "logistic_regression": {
+      "test_f1_macro": 0.6182514542894401,
+      "test_accuracy": 0.6237442922374429,
+      "test_precision_macro": 0.6204653161065592,
+      "test_recall_macro": 0.6249828852235615,
+      "test_chunk_f1_macro": 0.45073083193662666,
+      "test_chunk_accuracy": 0.5968371975806451
+    },
+    "linear_svm": {
+      "test_f1_macro": 0.535759606595084,
+      "test_accuracy": 0.547945205479452,
+      "test_precision_macro": 0.5347426645327762,
+      "test_recall_macro": 0.5500644909977559,
+      "test_chunk_f1_macro": 0.38664053558447853,
+      "test_chunk_accuracy": 0.5013230846774194
+    },
+    "compact_bird_cnn": {
+      "test_f1_macro": 0.774100240449216,
+      "test_accuracy": 0.771689497716895,
+      "test_precision_macro": 0.793008751961895,
+      "test_recall_macro": 0.7690083034482885,
+      "test_chunk_f1_macro": 0.5506537488877243,
+      "test_chunk_accuracy": 0.6695438508064516
+    }
+  }
+}

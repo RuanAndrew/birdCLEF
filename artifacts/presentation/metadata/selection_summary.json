@@ -1,0 +1,45 @@
+{
+  "original": {
+    "rows": 24459,
+    "unique_recordings": 24459,
+    "species": 182
+  },
+  "quality_filter": {
+    "min_rating": 3.5,
+    "recordings_after_filter": 18329,
+    "species_after_filter": 181
+  },
+  "eligibility": {
+    "min_recordings_per_species": 100,
+    "eligible_species": 59
+  },
+  "selection": {
+    "max_species": 20,
+    "max_recordings_per_species": 400,
+    "selected_species": 20,
+    "selected_recordings": 7288,
+    "reproduced_selection_matches_saved": true
+  },
+  "partitions": {
+    "train": {
+      "recordings": 5097,
+      "recordings_with_chunks": 5096,
+      "chunks": 48229,
+      "authors": 727
+    },
+    "validation": {
+      "recordings": 1096,
+      "recordings_with_chunks": 1096,
+      "chunks": 9511,
+      "authors": 128
+    },
+    "test": {
+      "recordings": 1095,
+      "recordings_with_chunks": 1095,
+      "chunks": 15872,
+      "authors": 155
+    }
+  },
+  "total_chunks": 73612,
+  "partition_method": "StratifiedGroupKFold por autor (herdado da execução original)"
+}
